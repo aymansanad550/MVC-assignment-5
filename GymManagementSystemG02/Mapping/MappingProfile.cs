@@ -70,13 +70,13 @@ namespace GymManagementSystemG02.Mapping
         {
             CreateMap<Trainer, TrainerViewModel>()
                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.DateOfBirth.ToString("d")))
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address.BuildingNumber + " - " + src.Address.City + " - " + src.Address.Country));
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address.BuildingNumber + " - " + src.Address.Street + " - " + src.Address.City));
 
             CreateMap<CreateTrainerViewModel, Trainer>()
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
-                    Country = src.Country,
+                    Street = src.Street,
                     City = src.City
                 }));
 
@@ -87,7 +87,7 @@ namespace GymManagementSystemG02.Mapping
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
-                    Country = src.Country,
+                    Street = src.Street,
                     City = src.City
                 }));
         }

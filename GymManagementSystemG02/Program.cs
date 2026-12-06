@@ -30,17 +30,12 @@ namespace GymManagementSystemG02
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
-            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
             // Services
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
-            builder.Services.AddScoped<IMembershipService, MembershipService>();
-            builder.Services.AddScoped<ISessionService, SessionService>();
 
-            // Files: uploads, reads and deletes for every module that needs them
-            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 
             var app = builder.Build();
 

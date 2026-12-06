@@ -1,12 +1,15 @@
+using System.Linq.Expressions;
 using GymManagementSystemG02.Entities;
 
 namespace GymManagementSystemG02.Repositories
 {
-    public interface IMembershipRepository : IGenericRepository<Membership>
+    public interface IMembershipRepository
     {
-        Task<IEnumerable<Membership>> GetAllWithDetailsAsync(CancellationToken ct = default);
-        Task<Membership?> GetByIdWithDetailsAsync(int id, CancellationToken ct = default);
-        Task<Membership?> GetLatestCurrentForMemberAsync(int memberId, CancellationToken ct = default);
-        Task<IEnumerable<int>> GetMemberIdsWithCurrentMembershipAsync(CancellationToken ct = default);
+        Task<IEnumerable<Membership>> GetAllAsync(CancellationToken ct = default);
+        Task<Membership?> GetByIdAsync(int id, CancellationToken ct = default);
+        Task<int> AddAsync(Membership membership, CancellationToken ct = default);
+        Task<int> UpdateAsync(Membership membership, CancellationToken ct = default);
+        Task<int> DeleteAsync(Membership membership, CancellationToken ct = default);
+        Task<bool> AnyAsync(Expression<Func<Membership, bool>> predicate, CancellationToken ct = default);
     }
 }
