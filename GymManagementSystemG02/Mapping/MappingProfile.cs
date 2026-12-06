@@ -33,7 +33,7 @@ namespace GymManagementSystemG02.Mapping
             // Details: one string for the address, formatted dates, current membership
             CreateMap<Member, MemberDetailsViewModel>()
                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.DateOfBirth.ToString("d")))
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address.BuildingNumber + " - " + src.Address.Street + " - " + src.Address.City))
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address.BuildingNumber + " - " + src.Address.City + " - " + src.Address.Country))
                 .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => CurrentMembership(src.Memberships) == null ? null : CurrentMembership(src.Memberships)!.Plan.Name))
                 .ForMember(dest => dest.MembershipStatus, opt => opt.MapFrom(src => CurrentMembership(src.Memberships) == null ? null : (CurrentMembership(src.Memberships)!.StartDate <= DateTime.Now ? "Active" : "Upcoming")))
                 .ForMember(dest => dest.MembershipStartDate, opt => opt.MapFrom(src => CurrentMembership(src.Memberships) == null ? null : CurrentMembership(src.Memberships)!.StartDate.ToString("d")))
@@ -45,35 +45,38 @@ namespace GymManagementSystemG02.Mapping
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
-                    Street = src.Street,
+                    Country = src.Country,
                     City = src.City
                 }));
 
             // Edit GET: Address.BuildingNumber -> BuildingNumber (flattening by name)
             CreateMap<Member, MemberToUpdateViewModel>();
 
-            // Edit POST: copied ONTO the loaded member, so Name/DateOfBirth/Gender/Photo/CreatedAt stay as they were
+            // Edit POST: copied ONTO the loaded member, so Name/DateOfBirth/Gender/Photo/CreatedAt stay as they were.
+            // AfterMap writes the address values into the Address object the loaded member already has.
             CreateMap<MemberToUpdateViewModel, Member>()
                 .ForMember(dest => dest.Name, opt => opt.Ignore())
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
+                .ForMember(dest => dest.Address, opt => opt.Ignore())
+                .AfterMap((src, dest) =>
                 {
-                    BuildingNumber = src.BuildingNumber,
-                    Street = src.Street,
-                    City = src.City
-                }));
+                    dest.Address ??= new Address();
+                    dest.Address.BuildingNumber = src.BuildingNumber;
+                    dest.Address.City = src.City;
+                    dest.Address.Country = src.Country;
+                });
         }
 
         private void MapTrainer()
         {
             CreateMap<Trainer, TrainerViewModel>()
                 .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.DateOfBirth.ToString("d")))
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address.BuildingNumber + " - " + src.Address.Street + " - " + src.Address.City));
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => src.Address.BuildingNumber + " - " + src.Address.City + " - " + src.Address.Country));
 
             CreateMap<CreateTrainerViewModel, Trainer>()
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
-                    Street = src.Street,
+                    Country = src.Country,
                     City = src.City
                 }));
 
@@ -84,7 +87,7 @@ namespace GymManagementSystemG02.Mapping
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
-                    Street = src.Street,
+                    Country = src.Country,
                     City = src.City
                 }));
         }

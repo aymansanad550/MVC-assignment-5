@@ -26,10 +26,10 @@ namespace GymManagementSystemG02.ViewModels
         [Display(Name = "Building No.")]
         public int BuildingNumber { get; set; }
 
-        [Required(ErrorMessage = "Street is required")]
-        [StringLength(30, MinimumLength = 2, ErrorMessage = "Street must be between 2 and 30 characters")]
-        [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "Street can contain letters, numbers and spaces only")]
-        public string Street { get; set; } = null!;
+        [Required(ErrorMessage = "Country is required")]
+        [StringLength(30, MinimumLength = 2, ErrorMessage = "Country must be between 2 and 30 characters")]
+        [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "Country can contain letters, numbers and spaces only")]
+        public string Country { get; set; } = null!;
 
         [Required(ErrorMessage = "City is required")]
         [StringLength(30, MinimumLength = 2, ErrorMessage = "City must be between 2 and 30 characters")]

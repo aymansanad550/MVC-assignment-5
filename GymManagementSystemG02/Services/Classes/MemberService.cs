@@ -8,16 +8,14 @@ namespace GymManagementSystemG02.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private const string MembersFolder = "members";
-
         private readonly IMemberRepository _memberRepository;
-        private readonly IAttachmentService _attachmentService;
+        private readonly IMembershipRepository _membershipRepository;
         private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepository, IAttachmentService attachmentService, IMapper mapper)
+        public MemberService(IMemberRepository memberRepository, IMembershipRepository membershipRepository, IMapper mapper)
         {
             _memberRepository = memberRepository;
-            _attachmentService = attachmentService;
+            _membershipRepository = membershipRepository;
             _mapper = mapper;
         }
 
@@ -39,6 +37,11 @@ namespace GymManagementSystemG02.Services.Classes
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
         {
+            // Business rule: the member must be at least 16 years old
+            var minDateOfBirth = DateOnly.FromDateTime(DateTime.Today.AddYears(-16));
+            if (model.DateOfBirth > minDateOfBirth)
+                return false;
+
             // Business rule: email and phone must be unique
             if (await _memberRepository.IsEmailUsedAsync(model.Email, null, ct) ||
                 await _memberRepository.IsPhoneUsedAsync(model.Phone, null, ct))
@@ -47,26 +50,13 @@ namespace GymManagementSystemG02.Services.Classes
             var member = _mapper.Map<Member>(model);
             member.CreatedAt = DateTime.Now;
             member.JoinDate = DateTime.Now;
-            member.Photo = string.Empty;
-
-            // The photo is optional: upload it first, keep only the file name
-            if (model.Photo is not null && model.Photo.Length > 0)
-            {
-                await using var stream = model.Photo.OpenReadStream();
-                var fileName = await _attachmentService.UploadAsync(stream, model.Photo.FileName, MembersFolder, ct);
-
-                if (fileName is null)
-                    return false;   // not an image, too big, or empty
-
-                member.Photo = fileName;
-            }
 
             return await _memberRepository.AddAsync(member, ct) > 0;
         }
 
         public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
         {
-            var member = await _memberRepository.GetByIdAsync(id, ct);
+            var member = await _memberRepository.GetByIdAsync(id, ct: ct);
 
             if (member is null)
                 return null;
@@ -76,7 +66,8 @@ namespace GymManagementSystemG02.Services.Classes
 
         public async Task<bool> UpdateMemberAsync(int id, MemberToUpdateViewModel model, CancellationToken ct = default)
         {
-            var member = await _memberRepository.GetByIdAsync(id, ct);
+            // tracking: true, because this entity is about to be updated and saved
+            var member = await _memberRepository.GetByIdAsync(id, tracking: true, ct);
 
             if (member is null)
                 return false;
@@ -97,13 +88,13 @@ namespace GymManagementSystemG02.Services.Classes
 
         public async Task<bool> RemoveMemberAsync(int id, CancellationToken ct = default)
         {
-            var member = await _memberRepository.GetByIdWithMembershipsAsync(id, ct);
+            var member = await _memberRepository.GetByIdAsync(id, tracking: true, ct);
 
             if (member is null)
                 return false;
 
             // Business rule: a member with an active (or upcoming) membership can't be removed
-            if (member.Memberships.Any(M => M.EndDate > DateTime.Now))
+            if (await _membershipRepository.AnyAsync(MS => MS.MemberId == id && MS.EndDate > DateTime.Now, ct))
                 return false;
 
             return await _memberRepository.DeleteAsync(member, ct) > 0;

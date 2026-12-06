@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<form asp-action="Create" method="post" enctype="multipart/form-data" class="card-r form-card">
+<form asp-action="Create" method="post" class="card-r form-card">
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
     <div class="form-section">
         <h2 class="form-section-title">Personal info</h2>
@@ -57,9 +57,9 @@
                 <span asp-validation-for="BuildingNumber" class="field-error"></span>
             </div>
             <div class="field">
-                <label asp-for="Street"></label>
-                <input asp-for="Street" class="input-r" />
-                <span asp-validation-for="Street" class="field-error"></span>
+                <label asp-for="Country"></label>
+                <input asp-for="Country" class="input-r" />
+                <span asp-validation-for="Country" class="field-error"></span>
             </div>
             <div class="field">
                 <label asp-for="City"></label>
@@ -69,17 +69,6 @@
         </div>
     </div>
 
-    <div class="form-section">
-        <h2 class="form-section-title">Photo</h2>
-        <p class="form-section-hint">Optional. JPG or PNG, up to 5 MB.</p>
-        <div class="form-grid">
-            <div class="field full">
-                <label asp-for="Photo"></label>
-                <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png" class="input-r" />
-                <span asp-validation-for="Photo" class="field-error"></span>
-            </div>
-        </div>
-    </div>
 
     <div class="form-actions">
         <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>

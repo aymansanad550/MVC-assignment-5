@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Http;
 using GymManagementSystemG02.Entities.Enums;
 
 namespace GymManagementSystemG02.ViewModels
@@ -29,19 +28,15 @@ namespace GymManagementSystemG02.ViewModels
         [Required(ErrorMessage = "Gender is required")]
         public Gender Gender { get; set; }
 
-        // Optional profile photo: stored through IAttachmentService, only its name is kept in the database
-        [Display(Name = "Photo")]
-        public IFormFile? Photo { get; set; }
-
         [Required(ErrorMessage = "Building number is required")]
         [Range(1, 9000, ErrorMessage = "Building number must be between 1 and 9000")]
         [Display(Name = "Building No.")]
         public int BuildingNumber { get; set; }
 
-        [Required(ErrorMessage = "Street is required")]
-        [StringLength(30, MinimumLength = 2, ErrorMessage = "Street must be between 2 and 30 characters")]
-        [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "Street can contain letters, numbers and spaces only")]
-        public string Street { get; set; } = null!;
+        [Required(ErrorMessage = "Country is required")]
+        [StringLength(30, MinimumLength = 2, ErrorMessage = "Country must be between 2 and 30 characters")]
+        [RegularExpression(@"^[a-zA-Z0-9\s]+$", ErrorMessage = "Country can contain letters, numbers and spaces only")]
+        public string Country { get; set; } = null!;
 
         [Required(ErrorMessage = "City is required")]
         [StringLength(30, MinimumLength = 2, ErrorMessage = "City must be between 2 and 30 characters")]

@@ -51,7 +51,7 @@ namespace GymManagementSystemG02.Services.Classes
         public async Task<string?> CreateMembershipAsync(CreateMembershipViewModel model, CancellationToken ct = default)
         {
             // 1) the member must exist
-            var member = await _memberRepository.GetByIdAsync(model.MemberId, ct);
+            var member = await _memberRepository.GetByIdAsync(model.MemberId, ct: ct);
             if (member is null)
                 return "Choose a member that exists.";
 

@@ -6,31 +6,11 @@ namespace GymManagementSystemG02.Controllers
 {
     public class MemberController : Controller
     {
-        private const string MembersFolder = "members";
-
         private readonly IMemberService _memberService;
-        private readonly IAttachmentService _attachmentService;
 
-        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
+        public MemberController(IMemberService memberService)
         {
             _memberService = memberService;
-            _attachmentService = attachmentService;
-        }
-
-        // GET /Member/Picture?name=...
-        // Photos live outside wwwroot, so static files can't serve them; this streams one back.
-        [HttpGet]
-        public async Task<IActionResult> Picture(string name, CancellationToken ct)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-                return NotFound();
-
-            var file = await _attachmentService.GetFileAsync(name, MembersFolder, ct);
-
-            if (file is null)
-                return NotFound();
-
-            return File(file.Value.Stream, file.Value.ContentType);
         }
 
         // GET /Member
@@ -82,7 +62,7 @@ namespace GymManagementSystemG02.Controllers
 
             if (!result)
             {
-                ModelState.AddModelError(string.Empty, "Email or phone is already used by another member");
+                ModelState.AddModelError(string.Empty, "Can't create the member: the email or phone is already used, or the member is under 16 years old");
                 return View(model);
             }
 

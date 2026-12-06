@@ -16,8 +16,12 @@ namespace GymManagementSystemG02.Repositories
         public async Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default)
             => await _dbContext.Members.AsNoTracking().OrderBy(M => M.Name).ToListAsync(ct);
 
-        public async Task<Member?> GetByIdAsync(int id, CancellationToken ct = default)
-            => await _dbContext.Members.FindAsync(new object[] { id }, ct);
+        // tracking = false for screens that only read (Details, Edit GET); true when the entity will be updated
+        public async Task<Member?> GetByIdAsync(int id, bool tracking = false, CancellationToken ct = default)
+        {
+            var query = tracking ? _dbContext.Members : _dbContext.Members.AsNoTracking();
+            return await query.FirstOrDefaultAsync(M => M.Id == id, ct);
+        }
 
         public async Task<Member?> GetByIdWithMembershipsAsync(int id, CancellationToken ct = default)
             => await _dbContext.Members
@@ -28,19 +32,33 @@ namespace GymManagementSystemG02.Repositories
         public async Task<int> AddAsync(Member member, CancellationToken ct = default)
         {
             _dbContext.Members.Add(member);
-            return await _dbContext.SaveChangesAsync(ct);
+            return await SaveAsync(ct);
         }
 
         public async Task<int> UpdateAsync(Member member, CancellationToken ct = default)
         {
             _dbContext.Members.Update(member);
-            return await _dbContext.SaveChangesAsync(ct);
+            return await SaveAsync(ct);
         }
 
         public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
         {
             _dbContext.Members.Remove(member);
-            return await _dbContext.SaveChangesAsync(ct);
+            return await SaveAsync(ct);
+        }
+
+        // Every write ends here: if the database refuses, print the reason and report 0 rows affected
+        private async Task<int> SaveAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                return 0;
+            }
         }
 
         public async Task<bool> IsEmailUsedAsync(string email, int? exceptId = null, CancellationToken ct = default)
