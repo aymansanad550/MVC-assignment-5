@@ -52,7 +52,7 @@ namespace GymManagementSystemG02.Mapping
             // Edit GET: Address.BuildingNumber -> BuildingNumber (flattening by name)
             CreateMap<Member, MemberToUpdateViewModel>();
 
-            // Edit POST: copied ONTO the loaded member, so Name/DateOfBirth/Gender/Photo/CreatedAt stay as they were.
+            // Edit POST: copied ONTO the loaded member, so Name/DateOfBirth/Gender/CreatedAt stay as they were.
             // AfterMap writes the address values into the Address object the loaded member already has.
             CreateMap<MemberToUpdateViewModel, Member>()
                 .ForMember(dest => dest.Name, opt => opt.Ignore())

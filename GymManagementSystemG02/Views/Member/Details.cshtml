@@ -56,6 +56,9 @@
                 <i class="bi bi-info-circle"></i>
                 <div><strong>No current membership.</strong> This member can't attend until they're on a plan.</div>
             </div>
+            <a class="btn-r btn-primary-r" style="margin-top:16px;width:100%" asp-controller="Membership" asp-action="Create" asp-route-memberId="@Model.Id">
+                <i class="bi bi-plus-lg"></i> Give a membership
+            </a>
         </div>
     }
 </div>
