@@ -50,11 +50,13 @@ Server=localhost;Database=GymDb02;User Id=sa;Password=YOUR_PASSWORD;TrustServerC
 
 You can also override it without editing the file: `set ConnectionStrings__DefaultConnection=...` on Windows, `export ConnectionStrings__DefaultConnection=...` on macOS/Linux.
 
+You do not have to edit this at all if your machine only has LocalDB: the app falls back to it automatically and prints which connection it used.
+
 ## Create the database
 
 Pick one of these:
 
-1. **Automatic.** Just run the app. On startup `Program.cs` calls `db.Database.Migrate()`, which creates the `GymDb02` database and every table if they are missing. If the server cannot be reached the app logs one clear error and keeps running.
+1. **Automatic.** Just run the app. On startup `Program.cs` tries the connection string from `appsettings.json` first and, if that one fails, SQL Server LocalDB (`Server=(localdb)\MSSQLLocalDB`, which installs with Visual Studio). With the connection that worked it applies the EF Core migrations, so the `GymDb02` database and every table are created if they are missing, and it prints which connection it used, for example `[Startup] Database ready using the SQL Server LocalDB fallback (Server=(localdb)\MSSQLLocalDB;Database=GymDb02).` If both connections fail it prints the reason for each one and the app still starts.
 2. **EF Core CLI.** Install the tool once with `dotnet tool install --global dotnet-ef`, then from the repository root:
    `dotnet ef database update --project GymManagementSystemG02`
 3. **SQL script.** Open `database/GymManagementSystemG02.sql` in SQL Server Management Studio or Azure Data Studio and execute it. It creates the database and the full schema, and it is safe to run more than once.
